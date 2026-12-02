@@ -44,10 +44,13 @@ function checkLine(line: string, where: string): void {
     );
   }
   const words = line.split(/\s+/).filter(Boolean);
-  if (words.length > MAX_WORDS) {
+  if (words.length < 10 || words.length > MAX_WORDS) {
     throw new Error(
-      `${where}: line must be at most ${MAX_WORDS} words, got ${words.length}`,
+      `${where}: line must be 10-${MAX_WORDS} words, got ${words.length}`,
     );
+  }
+  if (/\s{2,}/.test(line)) {
+    throw new Error(`${where}: line must not contain doubled whitespace`);
   }
   if (!line.startsWith("Day seven")) {
     throw new Error(`${where}: line must open as the plant's dated message`);
