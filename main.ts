@@ -20,11 +20,13 @@ const MAX_CHARS = 140;
 const MAX_WORDS = 20;
 
 // The gate the bounty seals: one line, 1-140 characters, at most
-// 20 words, real text.
+// 20 words, real text. Characters are counted as code points, the way
+// the sealed scorer counts them.
 function checkLine(line: string, where: string): void {
-  if (line.length < 1 || line.length > MAX_CHARS) {
+  const chars = [...line].length;
+  if (chars < 1 || chars > MAX_CHARS) {
     throw new Error(
-      `${where}: line must be 1-${MAX_CHARS} characters, got ${line.length}`,
+      `${where}: line must be 1-${MAX_CHARS} characters, got ${chars}`,
     );
   }
   if (line.trim().length === 0) {
@@ -56,6 +58,9 @@ function checkLine(line: string, where: string): void {
   if (!line.includes("succulent")) {
     throw new Error(`${where}: line must keep the bragging succulent`);
   }
+  if (!line.endsWith("rain.")) {
+    throw new Error(`${where}: line must land on its strongest word, rain`);
+  }
 }
 
 checkLine(LINE, "entry");
@@ -70,4 +75,4 @@ if (onDisk !== LINE) {
   throw new Error("written entry does not match the reviewed line");
 }
 
-console.log(`wrote ${OUTPUT_PATH} (${LINE.length} characters)`);
+console.log(`wrote ${OUTPUT_PATH} (${[...LINE].length} characters)`);
